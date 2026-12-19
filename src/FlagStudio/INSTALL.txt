@@ -26,6 +26,14 @@ USE
   flags. Shapes, words and pictures in layers; save, and it is a flag at once, for your
   agency or for the craft in front of you.
 
+  The paint studio, in the designer: paint layers, painted with a brush, an eraser, a
+  line, a fill and a gradient; layers mixed in sixteen ways, with masks, clipping,
+  shadows, glows and bevels; adjustment layers and groups; parts of the flag selected
+  with a box, an oval, a lasso, a wand or by colour; a pen for outlines of any shape,
+  and words along them; eighty-five adjustments and filters, in menus as a paint
+  program's; clone, healing and history brushes; a history of every change, and a paint
+  program's keys.
+
 GOOD TO KNOW
   A picture taken away from a flag folder stays in the list until the game is started
   again. DDS, TGA and MBM pictures are read only as the game starts. A GIF always plays

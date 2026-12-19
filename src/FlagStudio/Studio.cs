@@ -26,7 +26,7 @@ namespace FlagStudio
     [KSPAddon(KSPAddon.Startup.EveryScene, false)]
     public sealed class Studio : MonoBehaviour
     {
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.2";
         internal const string Name = "Flag Studio";
 
         internal static Mod mod;
@@ -165,6 +165,7 @@ namespace FlagStudio
             Setup();
             mod.Panel = Panel;
             mod.Status = Say;
+            if (HighLogic.LoadedSceneIsEditor) Livery.Offer();
         }
 
         void OnDestroy()
@@ -177,6 +178,7 @@ namespace FlagStudio
 
         void Update()
         {
+            Livery.Tick();
             if (GameDatabase.Instance == null || !GameDatabase.Instance.IsReady()) return;
             if (HighLogic.LoadedScene == GameScenes.LOADING || HighLogic.LoadedScene == GameScenes.LOADINGBUFFER) return;
             long began = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -190,6 +192,10 @@ namespace FlagStudio
         void OnGUI()
         {
             if (HighLogic.LoadedScene == GameScenes.LOADING || HighLogic.LoadedScene == GameScenes.LOADINGBUFFER) return;
+            // (Livery Studio's studio fills the screen while it is open, and takes every click, wheel and key left to it: this mod's
+            // windows are drawn over it then, and given each event first, to keep what falls on them; a lower depth is nearer.
+            // Without Livery Studio the depth is left alone, as it always was.)
+            if (Livery.There) GUI.depth = Livery.Shown ? -500 : 0;
             long began = System.Diagnostics.Stopwatch.GetTimestamp();
             Designer.Draw();
             Designer.Beside();
@@ -232,7 +238,8 @@ namespace FlagStudio
         /// <summary>
         /// For the tests through the AI Bridge (dev_call FlagStudio.Studio Probe ARG): "" (what it is doing), "costs" (what it costs a
         /// frame), "has URL" (a flag's texture), "flags" (how many flags the game has), "agency URL" (the agency's flag set, as the
-        /// game's list of flags sets it), "open", "close" (the designer), "design ..." (the designer's own: see Designer.Test).
+        /// game's list of flags sets it), "open", "close" (the designer), "design ..." (the designer's own: see Designer.Test),
+        /// "livery" (what is known of Livery Studio).
         /// </summary>
         public static string Probe(string arg)
         {
@@ -266,6 +273,7 @@ namespace FlagStudio
                 case "open": if (!Designer.Open) Designer.Toggle(); return "the designer is open";
                 case "close": if (Designer.Open) Designer.Toggle(); return "the designer is closed";
                 case "design": return Designer.Test(rest);
+                case "livery": return Livery.Describe();
                 case "agency":
                     if (HighLogic.CurrentGame == null) return "no game";
                     HighLogic.CurrentGame.flagURL = rest;
@@ -323,6 +331,9 @@ namespace FlagStudio
             GUILayout.Label(Live.Describe(), Host.Small);
             string moving = Moving.Describe();
             if (moving.Length > 0) GUILayout.Label(moving, Host.Small);
+            if (Livery.There)
+                GUILayout.Label("Livery Studio is installed too: in the VAB and SPH its Image and stamp tool has a Flag Studio button,"
+                    + " which opens the designer to make a picture for the craft.", Host.Small);
         }
     }
 }
